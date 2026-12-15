@@ -10,7 +10,11 @@ const KEY = "berlin-calendars.json";
 
 async function refresh(env: Env): Promise<number> {
   const response = await fetch(SOURCE, {
-    headers: { "User-Agent": "BerlinHolidayCalendar/1.0" },
+    headers: {
+      "User-Agent": "Mozilla/5.0 (compatible; BerlinHolidayCalendar/1.0; +https://holiday-calendar-berlin.matriphe.net)",
+      Accept: "text/html,application/xhtml+xml",
+      "Accept-Language": "en-US,en;q=0.9,de;q=0.8",
+    },
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`Berlin.de returned HTTP ${response.status}`);
