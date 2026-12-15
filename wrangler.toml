@@ -1,6 +1,11 @@
 name = "holiday-calendar-berlin"
 main = "src/index.ts"
 compatibility_date = "2026-12-14"
+workers_dev = false
+
+[[routes]]
+pattern = "holiday-calendar-berlin.matriphe.net"
+custom_domain = true
 
 [assets]
 directory = "./public"
