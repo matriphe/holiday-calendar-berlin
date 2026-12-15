@@ -23,17 +23,34 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      workflow_only: ${{ steps.changes.outputs.workflow_only }}
     steps:
       - name: Check out repository history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      - name: Detect workflow-only changes
+        id: changes
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          workflow_only=false
+          if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            mapfile -t changed_files < <(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")
+            if (( ${#changed_files[@]} == 1 )) && [[ "${changed_files[0]}" == ".github/workflows/deploy.yml" ]]; then
+              workflow_only=true
+            fi
+          fi
+          echo "workflow_only=$workflow_only" >> "$GITHUB_OUTPUT"
+
       - name: Determine release version
         id: version
         if: github.event_name == 'push'
         run: |
           version_pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          workflow_only='${{ steps.changes.outputs.workflow_only }}'
           tag_on_commit="$(git tag --points-at "$GITHUB_SHA" | grep -E "$version_pattern" | sort -V | tail -n 1 || true)"
 
           if [[ -n "$tag_on_commit" ]]; then
@@ -47,6 +64,8 @@ jobs:
               else
                 version='0.1.0'
               fi
+            elif [[ "$workflow_only" == true ]]; then
+              version="${latest_tag#v}"
             else
               IFS=. read -r major minor patch <<< "${latest_tag#v}"
               version="${major}.${minor}.$((patch + 1))"
@@ -141,7 +160,7 @@ jobs:
 
   release:
     name: Release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.validate.outputs.workflow_only != 'true'
     needs: [validate, test, deploy]
     runs-on: ubuntu-latest
     permissions:
