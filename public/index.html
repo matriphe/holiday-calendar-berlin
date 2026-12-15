@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Berlin Holiday Calendar</title>
   <style>
-    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; --holiday-bg: #dce0e8; --public-holiday: #ea76cb; --school-holiday: #1e66f5; }
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; --holiday-bg: #dce0e8; --public-holiday: #ea76cb; --school-holiday: #1e66f5; --sunday: #d20f39; }
     @media (prefers-color-scheme: dark) {
-      :root { --holiday-bg: #313244; --public-holiday: #f5c2e7; --school-holiday: #89b4fa; }
+      :root { --holiday-bg: #313244; --public-holiday: #f5c2e7; --school-holiday: #89b4fa; --sunday: #f38ba8; }
     }
     body { max-width: 74rem; margin: 3rem auto; padding: 0 1rem; }
     header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
@@ -24,6 +24,7 @@
     .holiday { background: var(--holiday-bg); border-radius: .25rem; }
     .holiday.public { color: var(--public-holiday); font-weight: 700; }
     .holiday.school { color: var(--school-holiday); font-weight: 700; }
+    .days .sunday, .days .holiday.sunday { color: var(--sunday); }
     .days .holiday { cursor: help; }
     .status { color: #777; }
     footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #8885; color: #777; }
@@ -74,6 +75,7 @@
         for (let day = 1; day <= new Date(Date.UTC(year, month + 1, 0)).getUTCDate(); day++) {
           const cell = document.createElement('span');
           cell.textContent = day;
+          if (new Date(Date.UTC(year, month, day)).getUTCDay() === 0) cell.classList.add('sunday');
           const key = year + String(month + 1).padStart(2, '0') + String(day).padStart(2, '0');
           const matching = entries.filter(event => event.start <= key && key < event.end);
           if (matching.length) {
