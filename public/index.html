@@ -64,9 +64,9 @@
         section.append(heading);
         const days = document.createElement('div');
         days.className = 'days';
-        weekdays.forEach(day => {
+        weekdays.forEach((day, index) => {
           const label = document.createElement('span');
-          label.className = 'weekday';
+          label.className = 'weekday' + (index === 6 ? ' sunday' : '');
           label.textContent = day;
           days.append(label);
         });
