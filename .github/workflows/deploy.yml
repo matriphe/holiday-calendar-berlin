@@ -1,16 +1,84 @@
-name: Deploy to Cloudflare Workers
+name: Test and deploy
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Check changed files
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      checks: ${{ steps.filter.outputs.checks }}
+      deploy: ${{ steps.filter.outputs.deploy }}
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for application changes
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            checks:
+              - 'src/**'
+              - 'test/**'
+              - 'public/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'tsconfig.json'
+              - 'wrangler.jsonc'
+              - '.github/workflows/deploy.yml'
+            deploy:
+              - 'src/**'
+              - 'public/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'wrangler.jsonc'
+
+  test:
+    name: Test and typecheck
+    if: needs.changes.outputs.checks == 'true'
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Check TypeScript types
+        run: npm run typecheck
+
+      - name: Build API documentation
+        run: npm run docs:build
+
   deploy:
+    name: Deploy to Cloudflare Workers
+    if: github.event_name == 'push' && needs.changes.outputs.deploy == 'true'
+    needs: [changes, test]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -34,3 +102,46 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+
+  release:
+    name: Create version and GitHub release
+    if: github.event_name == 'push'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create patch version and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --tags
+          version_pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          current_version="$(git tag --points-at "$GITHUB_SHA" | grep -E "$version_pattern" | sort -V | tail -n 1 || true)"
+
+          if [ -n "$current_version" ]; then
+            if gh release view "$current_version" >/dev/null 2>&1; then
+              echo "Release $current_version already exists for this commit."
+              exit 0
+            fi
+            next_version="$current_version"
+          else
+            latest_version="$(git tag --list 'v[0-9]*' | grep -E "$version_pattern" | sort -V | tail -n 1 || true)"
+            if [ -z "$latest_version" ]; then
+              next_version="v1.0.0"
+            else
+              version="${latest_version#v}"
+              IFS=. read -r major minor patch <<< "$version"
+              next_version="v${major}.${minor}.$((patch + 1))"
+            fi
+          fi
+
+          gh release create "$next_version" \
+            --target "$GITHUB_SHA" \
+            --title "$next_version" \
+            --generate-notes

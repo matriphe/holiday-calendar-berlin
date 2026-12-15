@@ -26,7 +26,14 @@ Or run parser/calendar tests in the same Docker image:
 docker compose run --build --rm test
 ```
 
-These commands can also be used from a future GitHub Actions workflow; nothing is pushed or deployed by the test command.
+GitHub Actions runs tests and type checking for application changes in pull requests to `main`. After those checks pass, runtime changes pushed or merged to `main` are deployed to Cloudflare and published as a patch GitHub release. Test-only changes run checks without a deployment or release. Documentation-only changes skip tests and deployment.
+
+Add these repository secrets under **Settings → Secrets and variables → Actions** for deployment:
+
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+The release job uses the workflow's `GITHUB_TOKEN` and does not need another secret.
 
 For a manual refresh while the local Worker is running:
 
