@@ -1,0 +1,91 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Berlin Holiday Calendar API",
+    "version": "1.0.0",
+    "description": "Subscribe to Berlin public and school holiday calendars. Dates are extracted from Berlin.de and refreshed on the first day of each month at 05:00 UTC."
+  },
+  "servers": [{ "url": "/" }],
+  "paths": {
+    "/public-holiday.ics": {
+      "get": {
+        "operationId": "getPublicHolidayCalendar",
+        "summary": "Get the public holiday calendar",
+        "description": "Returns an iCalendar feed containing Berlin public holidays for the years currently published by Berlin.de.",
+        "responses": {
+          "200": {
+            "description": "iCalendar feed",
+            "content": { "text/calendar": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "description": "The first refresh has not completed yet.",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/school-holiday.ics": {
+      "get": {
+        "operationId": "getSchoolHolidayCalendar",
+        "summary": "Get the school holiday calendar",
+        "description": "Returns an iCalendar feed containing Berlin school holiday periods and school-free days for the years currently published by Berlin.de.",
+        "responses": {
+          "200": {
+            "description": "iCalendar feed",
+            "content": { "text/calendar": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "description": "The first refresh has not completed yet.",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/refresh": {
+      "post": {
+        "operationId": "refreshCalendars",
+        "summary": "Refresh both calendars now",
+        "description": "Fetches the current Berlin.de page and atomically replaces the stored calendar data. Requires the REFRESH_TOKEN secret.",
+        "security": [{ "refreshToken": [] }],
+        "responses": {
+          "200": {
+            "description": "Both calendars were updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["updated", "events"],
+                  "properties": {
+                    "updated": { "type": "boolean", "const": true },
+                    "events": { "type": "integer", "minimum": 1 }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid refresh token.",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "502": {
+            "description": "Berlin.de fetch or parsing failed; stored calendars were preserved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "refreshToken": { "type": "http", "scheme": "bearer", "bearerFormat": "token" }
+    }
+  }
+}

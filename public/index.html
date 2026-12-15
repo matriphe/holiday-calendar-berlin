@@ -3,18 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Subscribe to Berlin public holiday and school holiday calendars.">
-    <title>Berlin Holiday Calendars</title>
+    <meta name="description" content="OpenAPI documentation and iCalendar feeds for Berlin public and school holidays.">
+    <title>Berlin Holiday Calendar API</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css">
   </head>
   <body>
     <main>
-      <h1>Berlin Holiday Calendars</h1>
-      <p>Subscribe to either calendar in your calendar app. The feeds refresh monthly from the official Berlin.de holiday schedule.</p>
-      <ul>
-        <li><a href="/public-holiday.ics">Berlin public holidays (.ics)</a></li>
-        <li><a href="/school-holiday.ics">Berlin school holidays (.ics)</a></li>
-      </ul>
-      <p>Source: <a href="https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html">Berlin.de public and school holidays</a>.</p>
+      <h1>Berlin Holiday Calendar API</h1>
+      <p>Subscribe to a feed or explore the API below. The calendars are refreshed monthly from the <a href="https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html">Berlin.de holiday schedule</a>.</p>
+      <p><a href="/public-holiday.ics">Public holiday calendar</a> · <a href="/school-holiday.ics">School holiday calendar</a> · <a href="/openapi.json">OpenAPI specification</a></p>
+      <div id="swagger-ui"></div>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"></script>
+    <script>
+      SwaggerUIBundle({ url: "/openapi.json", dom_id: "#swagger-ui", deepLinking: true });
+    </script>
   </body>
 </html>

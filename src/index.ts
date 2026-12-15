@@ -45,7 +45,7 @@ export default {
       });
     }
     if (request.method === "POST" && url.pathname === "/refresh") {
-      if (request.headers.get("Authorization") !== `Bearer ${env.REFRESH_TOKEN}`) {
+      if (!env.REFRESH_TOKEN || request.headers.get("Authorization") !== `Bearer ${env.REFRESH_TOKEN}`) {
         return new Response("Unauthorized", { status: 401 });
       }
       try {
