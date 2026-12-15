@@ -3,6 +3,7 @@
   "name": "holiday-calendar-berlin",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-14",
+  "assets": { "directory": "./public" },
   "r2_buckets": [
     { "binding": "CALENDAR", "bucket_name": "holiday-calendar-berlin" }
   ],

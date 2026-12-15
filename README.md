@@ -2,6 +2,8 @@
 
 Cloudflare Worker that refreshes Berlin.de's public holidays and school holidays into one R2 object. It runs on the first of each month at 05:00 UTC and accepts a token-protected `POST /refresh` for manual updates.
 
+The root URL serves a short landing page with links to both calendar feeds.
+
 ## Local development
 
 Requires Docker and Docker Compose. Run the Worker with local simulated R2 (no Cloudflare account required):
