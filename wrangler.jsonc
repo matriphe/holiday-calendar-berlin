@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "holiday-calendar-berlin",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-14",
+  "r2_buckets": [
+    { "binding": "CALENDAR", "bucket_name": "holiday-calendar-berlin" }
+  ],
+  "triggers": {
+    "crons": ["0 5 1 * *"]
+  }
+}

@@ -1,0 +1,65 @@
+import { makeCalendar, parseBerlinCalendars } from "./holidays.ts";
+
+interface Env {
+  CALENDAR: R2Bucket;
+  REFRESH_TOKEN: string;
+}
+
+const SOURCE = "https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html";
+const KEY = "berlin-calendars.json";
+
+async function refresh(env: Env): Promise<number> {
+  const response = await fetch(SOURCE, {
+    headers: { "User-Agent": "BerlinHolidayCalendar/1.0" },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error(`Berlin.de returned HTTP ${response.status}`);
+  const { publicHolidays, schoolHolidays } = parseBerlinCalendars(await response.text());
+  const years = new Set(publicHolidays.map(({ start }) => start.slice(0, 4)));
+  if (!years.size || publicHolidays.length !== years.size * 10 || !schoolHolidays.length) {
+    throw new Error("Unexpected Berlin.de holiday data; stored calendars were left unchanged.");
+  }
+  const calendars = JSON.stringify({
+    public: makeCalendar("Berlin Public Holidays", publicHolidays),
+    school: makeCalendar("Berlin School Holidays", schoolHolidays),
+  });
+  await env.CALENDAR.put(KEY, calendars, {
+    httpMetadata: { contentType: "application/json; charset=utf-8" },
+  });
+  return publicHolidays.length + schoolHolidays.length;
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    const calendarKey = url.pathname === "/public-holiday.ics" ? "public" : url.pathname === "/school-holiday.ics" ? "school" : null;
+    if (request.method === "GET" && calendarKey) {
+      const object = await env.CALENDAR.get(KEY);
+      if (!object) return new Response("Calendar has not been generated yet. Trigger POST /refresh.", { status: 404 });
+      const calendars = JSON.parse(await object.text()) as Record<string, string>;
+      return new Response(calendars[calendarKey], {
+        headers: {
+          "Content-Type": "text/calendar; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    }
+    if (request.method === "POST" && url.pathname === "/refresh") {
+      if (request.headers.get("Authorization") !== `Bearer ${env.REFRESH_TOKEN}`) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+      try {
+        const count = await refresh(env);
+        return Response.json({ updated: true, events: count });
+      } catch (error) {
+        console.error("Calendar refresh failed", error);
+        return Response.json({ error: "Refresh failed; existing calendar was preserved." }, { status: 502 });
+      }
+    }
+    return new Response("Not found", { status: 404 });
+  },
+
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(refresh(env));
+  },
+};

@@ -1,0 +1,17 @@
+{
+  "name": "holiday-calendar-berlin",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled --ip 0.0.0.0 --var REFRESH_TOKEN:local-test-token",
+    "deploy": "wrangler deploy",
+    "test": "node --experimental-strip-types --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "typescript": "^5.9.3",
+    "wrangler": "latest"
+  }
+}

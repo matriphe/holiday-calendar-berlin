@@ -1,0 +1,17 @@
+services:
+  worker:
+    build: .
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - "8787:8787"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - wrangler_state:/app/.wrangler
+  test:
+    build: .
+    command: sh -c "npm test && npm run typecheck"
+
+volumes:
+  node_modules:
+  wrangler_state:
