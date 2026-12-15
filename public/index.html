@@ -26,6 +26,8 @@
     .holiday.school { color: var(--school-holiday); font-weight: 700; }
     .days .holiday { cursor: help; }
     .status { color: #777; }
+    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #8885; color: #777; }
+    footer nav { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -40,7 +42,7 @@
   </div>
   <p id="status" class="status" role="status">Loading calendar…</p>
   <div id="year-view" aria-label="Year calendar"></div>
-  <footer><small>Made by <a href="https://matriphe.net">matriphe</a></small></footer>
+  <footer><nav aria-label="Credits and project links"><small>Made by <a href="https://matriphe.net">matriphe</a></small><span aria-hidden="true">·</span><a href="https://github.com/matriphe/holiday-calendar-berlin">GitHub repository</a><span aria-hidden="true">·</span><a href="https://github.com/matriphe/holiday-calendar-berlin/tree/main/src">Source code</a></nav></footer>
   <script>
     const picker = document.querySelector('#calendar');
     const yearPicker = document.querySelector('#year');
