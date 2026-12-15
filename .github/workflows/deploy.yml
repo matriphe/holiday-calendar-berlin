@@ -1,4 +1,4 @@
-name: Test and deploy
+name: Validate -> Test -> Deploy
 
 on:
   pull_request:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  changes:
-    name: Check changed files
+  validate:
+    name: Validate
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -48,10 +48,29 @@ jobs:
               - 'package-lock.json'
               - 'wrangler.toml'
 
+      - name: Set up Node.js
+        if: steps.filter.outputs.checks == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.filter.outputs.checks == 'true'
+        run: npm ci
+
+      - name: Check TypeScript types
+        if: steps.filter.outputs.checks == 'true'
+        run: npm run typecheck
+
+      - name: Build API documentation
+        if: steps.filter.outputs.checks == 'true'
+        run: npm run docs:build
+
   test:
-    name: Test and typecheck
-    if: needs.changes.outputs.checks == 'true'
-    needs: changes
+    name: Test
+    if: needs.validate.outputs.checks == 'true'
+    needs: validate
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -69,16 +88,10 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Check TypeScript types
-        run: npm run typecheck
-
-      - name: Build API documentation
-        run: npm run docs:build
-
   deploy:
-    name: Deploy to Cloudflare Workers
-    if: github.event_name == 'push' && needs.changes.outputs.deploy == 'true'
-    needs: [changes, test]
+    name: Deploy
+    if: github.event_name == 'push' && needs.validate.outputs.deploy == 'true'
+    needs: [validate, test]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
