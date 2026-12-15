@@ -39,14 +39,14 @@ jobs:
               - 'package.json'
               - 'package-lock.json'
               - 'tsconfig.json'
-              - 'wrangler.jsonc'
+              - 'wrangler.toml'
               - '.github/workflows/deploy.yml'
             deploy:
               - 'src/**'
               - 'public/**'
               - 'package.json'
               - 'package-lock.json'
-              - 'wrangler.jsonc'
+              - 'wrangler.toml'
 
   test:
     name: Test and typecheck
