@@ -107,7 +107,8 @@
         const years = [...new Set(entries.map(event => event.start.slice(0, 4)))].sort();
         yearPicker.replaceChildren(...years.map(year => new Option(year, year)));
         yearPicker.disabled = !years.length;
-        if (years.includes(String(new Date().getFullYear()))) yearPicker.value = String(new Date().getFullYear());
+        const currentYear = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date());
+        if (years.includes(currentYear)) yearPicker.value = currentYear;
         renderYear();
         status.textContent = entries.length ? entries.length + ' events · hover highlighted days for event names' : 'No events found.';
       } catch (error) {
