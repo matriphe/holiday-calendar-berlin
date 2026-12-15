@@ -17,7 +17,10 @@ async function refresh(env: Env): Promise<number> {
   const { publicHolidays, schoolHolidays } = parseBerlinCalendars(await response.text());
   const years = new Set(publicHolidays.map(({ start }) => start.slice(0, 4)));
   if (!years.size || publicHolidays.length !== years.size * 10 || !schoolHolidays.length) {
-    throw new Error("Unexpected Berlin.de holiday data; stored calendars were left unchanged.");
+    throw new Error(
+      `Unexpected Berlin.de holiday data (years: ${[...years].sort().join(", ") || "none"}; ` +
+      `public events: ${publicHolidays.length}; school events: ${schoolHolidays.length}); stored calendars were left unchanged.`,
+    );
   }
   const calendars = JSON.stringify({
     public: makeCalendar("Berlin Public Holidays", publicHolidays),
@@ -52,7 +55,9 @@ export default {
         const count = await refresh(env);
         return Response.json({ updated: true, events: count });
       } catch (error) {
-        console.error("Calendar refresh failed", error);
+        console.error("Calendar refresh failed", error instanceof Error
+          ? { name: error.name, message: error.message, stack: error.stack }
+          : { message: String(error) });
         return Response.json({ error: "Refresh failed; existing calendar was preserved." }, { status: 502 });
       }
     }
