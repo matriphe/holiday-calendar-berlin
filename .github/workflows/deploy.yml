@@ -39,8 +39,14 @@ jobs:
           workflow_only=false
           if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
             mapfile -t changed_files < <(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")
-            if (( ${#changed_files[@]} == 1 )) && [[ "${changed_files[0]}" == ".github/workflows/deploy.yml" ]]; then
+            if (( ${#changed_files[@]} > 0 )); then
               workflow_only=true
+              for file in "${changed_files[@]}"; do
+                if [[ ! "$file" =~ ^\.github/workflows/[^/]+\.ya?ml$ ]]; then
+                  workflow_only=false
+                  break
+                fi
+              done
             fi
           fi
           echo "workflow_only=$workflow_only" >> "$GITHUB_OUTPUT"
