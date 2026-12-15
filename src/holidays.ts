@@ -100,6 +100,7 @@ export function makeCalendar(name: string, events: CalendarEvent[], now = new Da
     "VERSION:2.0",
     "PRODID:-//Berlin Holiday Calendar//EN",
     "CALSCALE:GREGORIAN",
+    "X-WR-TIMEZONE:Europe/Berlin",
     `X-WR-CALNAME:${name}`,
   ];
   for (const event of events) {
