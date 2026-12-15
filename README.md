@@ -26,8 +26,6 @@ Or run parser/calendar tests in the same Docker image:
 docker compose run --build --rm test
 ```
 
-GitHub Actions runs tests and type checking for application changes in pull requests to `main`. After those checks pass, runtime changes pushed or merged to `main` are deployed. Test-only changes run checks without a deployment. Documentation-only changes skip tests and deployment.
-
 For a manual refresh while the local Worker is running:
 
 ```sh

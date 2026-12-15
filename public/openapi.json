@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Berlin Holiday Calendar API",
-    "version": "1.0.0",
+    "version": "dev",
     "description": "Subscribe to Berlin public and school holiday calendars. Dates are extracted from Berlin.de and refreshed on the first day of each month at 05:00 UTC."
   },
   "servers": [{ "url": "/" }],
