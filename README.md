@@ -2,7 +2,7 @@
 
 Cloudflare Worker that refreshes Berlin.de's public holidays and school holidays into one R2 object. It runs on the first of each month at 05:00 UTC and accepts a token-protected `POST /refresh` for manual updates.
 
-The root URL serves the interactive OpenAPI documentation and links to both calendar feeds. The raw spec is available at `/openapi.json`.
+`public/openapi.json` is the source for the generated `public/index.html` API reference. The page is regenerated before local development and deployment. The raw spec is available at `/openapi.json`.
 
 ## Local development
 
@@ -62,4 +62,5 @@ Subscribe separately to `https://holiday-calendar-berlin.<your-account>.workers.
 
 ```sh
 npm test
+npm run docs:build
 ```

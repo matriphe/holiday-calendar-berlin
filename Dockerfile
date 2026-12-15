@@ -4,5 +4,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 COPY package*.json ./
 RUN npm ci
 COPY . .
+RUN npm run docs:build
 EXPOSE 8787
 CMD ["npm", "run", "dev"]

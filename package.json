@@ -2,15 +2,19 @@
   "name": "holiday-calendar-berlin",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.6" },
+  "engines": { "node": ">=22.13" },
   "scripts": {
+    "docs:build": "REDOCLY_TELEMETRY=off redocly build-docs public/openapi.json --output public/index.html --inlineBundle --title \"Berlin Holiday Calendar API\"",
+    "predev": "npm run docs:build",
     "dev": "wrangler dev --test-scheduled --ip 0.0.0.0 --var REFRESH_TOKEN:local-test-token",
+    "predeploy": "npm run docs:build",
     "deploy": "wrangler deploy",
     "test": "node --experimental-strip-types --test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
+    "@redocly/cli": "2.92.0",
     "typescript": "^5.9.3",
     "wrangler": "latest"
   }
