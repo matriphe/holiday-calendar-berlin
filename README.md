@@ -2,7 +2,7 @@
 
 This repository contains the source code for [Berlin Holiday Calendar](https://holiday-calendar-berlin.matriphe.net/), which provides subscribable calendars for Berlin public holidays and school holidays. The dates are extracted from [Berlin.de's public and school holidays page](https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html). The Worker refreshes the calendars on the first of each month at 05:00 UTC.
 
-`public/openapi.json` is the source for the generated `public/api.html` API reference. The page is regenerated before local development and deployment. The raw spec is available at `/openapi.json`.
+API documentation: [Berlin Holiday Calendar API](https://holiday-calendar-berlin.matriphe.net/api.html).
 
 ## Local development
 
