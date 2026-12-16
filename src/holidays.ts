@@ -2,6 +2,8 @@ export interface CalendarEvent {
   start: string;
   end: string;
   name: string;
+  startTime?: string;
+  endTime?: string;
 }
 
 export interface BerlinCalendars {
@@ -76,6 +78,15 @@ export function parseBerlinCalendars(html: string): BerlinCalendars {
       schoolHolidays.set(`${dates[0]}:${name}`, { start: dates[0], end: addDays(dates.at(-1)!, 1), name });
     }
   }
+  const years = new Set([...publicHolidays.values(), ...schoolHolidays.values()].map(({ start }) => start.slice(0, 4)));
+  for (const year of years) {
+    for (const [monthDay, name] of [["12-24", "Christmas Eve (Half Day)"], ["12-31", "New Year's Eve (Half Day)"]] as const) {
+      const start = `${year}-${monthDay}`;
+      publicHolidays.set(`${start}:${name}`, {
+        start, end: addDays(start, 1), name, startTime: "12:00:00", endTime: "00:00:00",
+      });
+    }
+  }
   return {
     publicHolidays: [...publicHolidays.values()].sort((a, b) => a.start.localeCompare(b.start)),
     schoolHolidays: [...schoolHolidays.values()].sort((a, b) => a.start.localeCompare(b.start)),
@@ -106,12 +117,14 @@ export function makeCalendar(name: string, events: CalendarEvent[], now = new Da
     `X-WR-CALDESC:${name === "Berlin School Holidays" ? "School holidays" : "Public holidays"} in Berlin`,
   ];
   for (const event of events) {
+    const startDate = event.start.replace(/-/g, "");
+    const endDate = event.end.replace(/-/g, "");
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${name.toLowerCase().replace(/\s+/g, "-")}-${event.start.replace(/-/g, "")}@holiday-calendar-berlin`,
+      `UID:${name.toLowerCase().replace(/\s+/g, "-")}-${startDate}@holiday-calendar-berlin`,
       `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${event.start.replace(/-/g, "")}`,
-      `DTEND;VALUE=DATE:${event.end.replace(/-/g, "")}`,
+      event.startTime ? `DTSTART;TZID=Europe/Berlin:${startDate}T${event.startTime.replace(/:/g, "")}` : `DTSTART;VALUE=DATE:${startDate}`,
+      event.endTime ? `DTEND;TZID=Europe/Berlin:${endDate}T${event.endTime.replace(/:/g, "")}` : `DTEND;VALUE=DATE:${endDate}`,
       "CLASS:PUBLIC",
       `CREATED:${stamp}`,
       `DESCRIPTION:${name === "Berlin School Holidays" ? "School holiday in Berlin" : "Public holiday in Berlin"}`,
