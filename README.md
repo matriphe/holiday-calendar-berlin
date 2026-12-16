@@ -4,7 +4,7 @@ This repository contains the source code for [Berlin Holiday Calendar](https://h
 
 API documentation: [Berlin Holiday Calendar API](https://holiday-calendar-berlin.matriphe.net/api.html).
 
-The public holiday calendar also includes Christmas Eve (December 24) and New Year's Eve (December 31) as half-day events starting at 12:00 noon Berlin time. These entries are added for each year found in the Berlin.de holiday data.
+The public holiday calendar also includes Christmas Eve (December 24) and New Year's Eve (December 31) as half-day events. “Half-day” means the event starts at 12:00 noon Berlin time and runs through the rest of that day. These entries are added for each year found in the Berlin.de holiday data.
 
 ## Local Development
 
