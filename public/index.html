@@ -32,8 +32,8 @@
     .days .holiday { cursor: help; }
     .days .today { outline: 2px solid currentColor; outline-offset: -2px; border-radius: .25rem; }
     .status { color: #777; }
-    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #8885; color: #777; }
-    footer nav { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+    footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #8885; color: #777; }
+    footer nav { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-left: auto; }
   </style>
 </head>
 <body>
@@ -53,7 +53,7 @@
   <p id="today"></p>
   <p id="status" class="status" role="status">Loading calendar…</p>
   <div id="year-view" aria-label="Year calendar"></div>
-  <footer><nav aria-label="Credits and project links"><small>Parsed and prepared by <a href="https://matriphe.id" target="_blank" rel="noopener">matriphe</a> · <a href="https://github.com/matriphe/holiday-calendar-berlin/releases">dev</a></small><span aria-hidden="true">·</span><a href="https://github.com/matriphe/holiday-calendar-berlin" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html" target="_blank" rel="noopener">Source</a><span aria-hidden="true">·</span><a href="/api.html" target="_blank" rel="noopener">API</a></nav></footer>
+  <footer><small>Parsed and prepared by <a href="https://matriphe.id" target="_blank" rel="noopener">matriphe</a> · <a href="https://github.com/matriphe/holiday-calendar-berlin/releases">dev</a></small><nav aria-label="Project links"><a href="https://github.com/matriphe/holiday-calendar-berlin" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html" target="_blank" rel="noopener">Source</a><span aria-hidden="true">·</span><a href="/api.html" target="_blank" rel="noopener">API</a></nav></footer>
   <script>
     const picker = document.querySelector('#calendar');
     const yearPicker = document.querySelector('#year');
