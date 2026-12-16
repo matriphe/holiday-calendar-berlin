@@ -153,6 +153,7 @@ jobs:
         run: |
           jq --arg version "$OPENAPI_VERSION" '.info.version = $version' public/openapi.json > public/openapi.json.tmp
           mv public/openapi.json.tmp public/openapi.json
+          sed -i "s|/releases\">dev</a>|/releases/tag/v${OPENAPI_VERSION}\">v${OPENAPI_VERSION}</a>|" public/index.html
 
       - name: Generate API documentation
         run: npm run docs:build
