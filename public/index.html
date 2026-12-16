@@ -15,6 +15,8 @@
     .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
     label { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
     select { font: inherit; padding: .5rem; }
+    .downloads { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .downloads a { border: 1px solid currentColor; border-radius: .25rem; padding: .4rem .7rem; }
     #year-view { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
     .month { border: 1px solid #8885; border-radius: .5rem; padding: .75rem; }
     .month h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
@@ -28,6 +30,7 @@
     .days .saturday, .days .holiday.saturday { color: var(--ctp-peach); }
     .days .holiday.public.half-day { color: var(--half-day); }
     .days .holiday { cursor: help; }
+    .days .today { outline: 2px solid currentColor; outline-offset: -2px; border-radius: .25rem; }
     .status { color: #777; }
     footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #8885; color: #777; }
     footer nav { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
@@ -36,6 +39,10 @@
 <body>
   <header><h1>Berlin Holiday Calendar</h1></header>
   <p>Preview Berlin public holidays and school holidays.</p>
+  <nav class="downloads" aria-label="Download calendars">
+    <a href="/public-holiday.ics" download>Download Public Holidays</a>
+    <a href="/school-holiday.ics" download>Download School Holidays</a>
+  </nav>
   <div class="controls">
     <label for="calendar">Calendar <select id="calendar">
       <option value="public-holiday.ics">Public holidays</option>
@@ -43,6 +50,7 @@
     </select></label>
     <label for="year">Year <select id="year" disabled></select></label>
   </div>
+  <p id="today"></p>
   <p id="status" class="status" role="status">Loading calendar…</p>
   <div id="year-view" aria-label="Year calendar"></div>
   <footer><nav aria-label="Credits and project links"><small>Made by <a href="https://matriphe.id" target="_blank" rel="noopener">matriphe</a></small><span aria-hidden="true">·</span><a href="https://github.com/matriphe/holiday-calendar-berlin" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html" target="_blank" rel="noopener">Source</a><span aria-hidden="true">·</span><a href="/api.html" target="_blank" rel="noopener">API</a></nav></footer>
@@ -51,11 +59,13 @@
     const yearPicker = document.querySelector('#year');
     const status = document.querySelector('#status');
     const yearView = document.querySelector('#year-view');
+    document.querySelector('#today').textContent = 'Today: ' + new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', dateStyle: 'full' }).format(new Date());
     const unescapeText = value => value.replace(/\\n/gi, ', ').replace(/\\([,;\\])/g, '$1');
     let entries = [];
     const dateFor = value => new Date(Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8)));
     function renderYear() {
       const year = Number(yearPicker.value);
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, '');
       yearView.replaceChildren();
       const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       for (let month = 0; month < 12; month++) {
@@ -87,6 +97,10 @@
             if (matching.some(event => event.title.endsWith('(Half Day)'))) cell.classList.add('half-day');
             cell.title = matching.map(event => event.title).join(', ');
             cell.setAttribute('aria-label', day + ': ' + cell.title);
+          }
+          if (key === today) {
+            cell.classList.add('today');
+            cell.setAttribute('aria-current', 'date');
           }
           days.append(cell);
         }
