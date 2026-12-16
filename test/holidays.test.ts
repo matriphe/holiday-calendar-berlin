@@ -46,7 +46,10 @@ test("writes multi-day all-day events with an exclusive end date", () => {
     { start: "2027-12-31", end: "2028-01-01", name: "Year End, observed" },
   ], new Date("2026-01-02T03:04:05Z"));
   assert.match(ics, /X-WR-CALNAME:Berlin School Holidays/);
+  assert.match(ics, /METHOD:PUBLISH\r\nX-WR-CALNAME:Berlin School Holidays\r\nX-WR-TIMEZONE:Europe\/Berlin\r\nX-WR-CALDESC:School holidays in Berlin/);
   assert.match(ics, /DTSTART;VALUE=DATE:20271231\r\nDTEND;VALUE=DATE:20280101/);
+  assert.match(ics, /DTSTAMP:20260102T030405Z\r\nDTSTART;VALUE=DATE:20271231\r\nDTEND;VALUE=DATE:20280101\r\nCLASS:PUBLIC\r\nCREATED:20260102T030405Z\r\nDESCRIPTION:School holiday in Berlin\r\nLAST-MODIFIED:20260102T030405Z\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED/);
   assert.match(ics, /SUMMARY:Year End\\, observed/);
+  assert.match(ics, /TRANSP:TRANSPARENT/);
   assert.equal(ics.endsWith("END:VCALENDAR\r\n"), true);
 });
