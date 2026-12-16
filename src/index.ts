@@ -26,9 +26,10 @@ async function refresh(env: Env): Promise<number> {
       `public events: ${publicHolidays.length}; school events: ${schoolHolidays.length}); stored calendars were left unchanged.`,
     );
   }
+  const generatedAt = new Date();
   const calendars = JSON.stringify({
-    public: makeCalendar("Berlin Public Holidays", publicHolidays),
-    school: makeCalendar("Berlin School Holidays", schoolHolidays),
+    public: makeCalendar("Berlin Public Holidays", publicHolidays, generatedAt),
+    school: makeCalendar("Berlin School Holidays", schoolHolidays, generatedAt),
   });
   await env.CALENDAR.put(KEY, calendars, {
     httpMetadata: { contentType: "application/json; charset=utf-8" },

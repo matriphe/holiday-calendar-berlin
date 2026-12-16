@@ -100,7 +100,10 @@ export function makeCalendar(name: string, events: CalendarEvent[], now = new Da
     "VERSION:2.0",
     "PRODID:-//Berlin Holiday Calendar//EN",
     "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
     `X-WR-CALNAME:${name}`,
+    "X-WR-TIMEZONE:UTC",
+    `X-WR-CALDESC:${name} in Berlin`,
   ];
   for (const event of events) {
     lines.push(
@@ -109,8 +112,15 @@ export function makeCalendar(name: string, events: CalendarEvent[], now = new Da
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${event.start.replace(/-/g, "")}`,
       `DTEND;VALUE=DATE:${event.end.replace(/-/g, "")}`,
+      "CLASS:PUBLIC",
+      `CREATED:${stamp}`,
+      `DESCRIPTION:${name === "Berlin School Holidays" ? "School holiday in Berlin" : "Public holiday in Berlin"}`,
+      `LAST-MODIFIED:${stamp}`,
+      "SEQUENCE:0",
+      "STATUS:CONFIRMED",
       `SUMMARY:${escapeIcs(event.name)}`,
       `CATEGORIES:${name}`,
+      "TRANSP:TRANSPARENT",
       "END:VEVENT",
     );
   }
