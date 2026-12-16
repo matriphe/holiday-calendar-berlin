@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Berlin Holiday Calendar</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; --holiday-bg: #dce0e8; --public-holiday: #ea76cb; --school-holiday: #1e66f5; --ctp-red: #d20f39; --ctp-peach: #fe640b; }
+    @media (prefers-color-scheme: dark) {
+      :root { --holiday-bg: #313244; --public-holiday: #f5c2e7; --school-holiday: #89b4fa; --ctp-red: #f38ba8; --ctp-peach: #fab387; }
+    }
+    body { max-width: 74rem; margin: 3rem auto; padding: 0 1rem; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    h1 { margin: 0; }
+    .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    label { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+    select { font: inherit; padding: .5rem; }
+    #year-view { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+    .month { border: 1px solid #8885; border-radius: .5rem; padding: .75rem; }
+    .month h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+    .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; gap: 2px; }
+    .days span { min-height: 1.7rem; padding: .2rem 0; font-size: .85rem; }
+    .weekday { color: #777; font-weight: 600; }
+    .holiday { background: var(--holiday-bg); border-radius: .25rem; }
+    .holiday.public { color: var(--public-holiday); font-weight: 700; }
+    .holiday.school { color: var(--school-holiday); font-weight: 700; }
+    .days .sunday, .days .holiday.sunday { color: var(--ctp-red); }
+    .days .saturday, .days .holiday.saturday { color: var(--ctp-peach); }
+    .days .holiday { cursor: help; }
+    .status { color: #777; }
+    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #8885; color: #777; }
+    footer nav { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header><h1>Berlin Holiday Calendar</h1></header>
+  <p>Preview Berlin public holidays and school holidays.</p>
+  <div class="controls">
+    <label for="calendar">Calendar <select id="calendar">
+      <option value="public-holiday.ics">Public holidays</option>
+      <option value="school-holiday.ics">School holidays</option>
+    </select></label>
+    <label for="year">Year <select id="year" disabled></select></label>
+  </div>
+  <p id="status" class="status" role="status">Loading calendar…</p>
+  <div id="year-view" aria-label="Year calendar"></div>
+  <footer><nav aria-label="Credits and project links"><small>Made by <a href="https://matriphe.id" target="_blank" rel="noopener">matriphe</a></small><span aria-hidden="true">·</span><a href="https://github.com/matriphe/holiday-calendar-berlin" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html" target="_blank" rel="noopener">Source</a><span aria-hidden="true">·</span><a href="/api.html" target="_blank" rel="noopener">API</a></nav></footer>
+  <script>
+    const picker = document.querySelector('#calendar');
+    const yearPicker = document.querySelector('#year');
+    const status = document.querySelector('#status');
+    const yearView = document.querySelector('#year-view');
+    const unescapeText = value => value.replace(/\\n/gi, ', ').replace(/\\([,;\\])/g, '$1');
+    let entries = [];
+    const dateFor = value => new Date(Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8)));
+    function renderYear() {
+      const year = Number(yearPicker.value);
+      yearView.replaceChildren();
+      const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      for (let month = 0; month < 12; month++) {
+        const section = document.createElement('section');
+        section.className = 'month';
+        const heading = document.createElement('h2');
+        heading.textContent = new Date(Date.UTC(year, month, 1)).toLocaleDateString('en', { month: 'long', timeZone: 'UTC' });
+        section.append(heading);
+        const days = document.createElement('div');
+        days.className = 'days';
+        weekdays.forEach((day, index) => {
+          const label = document.createElement('span');
+          label.className = 'weekday' + (index === 5 ? ' saturday' : index === 6 ? ' sunday' : '');
+          label.textContent = day;
+          days.append(label);
+        });
+        const offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+        for (let blank = 0; blank < offset; blank++) days.append(document.createElement('span'));
+        for (let day = 1; day <= new Date(Date.UTC(year, month + 1, 0)).getUTCDate(); day++) {
+          const cell = document.createElement('span');
+          cell.textContent = day;
+          const weekday = new Date(Date.UTC(year, month, day)).getUTCDay();
+          if (weekday === 0) cell.classList.add('sunday');
+          if (weekday === 6) cell.classList.add('saturday');
+          const key = year + String(month + 1).padStart(2, '0') + String(day).padStart(2, '0');
+          const matching = entries.filter(event => event.start <= key && key < event.end);
+          if (matching.length) {
+            cell.className = 'holiday ' + (picker.value.startsWith('school-') ? 'school' : 'public');
+            cell.title = matching.map(event => event.title).join(', ');
+            cell.setAttribute('aria-label', day + ': ' + cell.title);
+          }
+          days.append(cell);
+        }
+        section.append(days);
+        yearView.append(section);
+      }
+    };
+    async function loadCalendar() {
+      status.textContent = 'Loading calendar…';
+      yearView.replaceChildren();
+      try {
+        const response = await fetch('/' + picker.value);
+        if (!response.ok) throw new Error(response.status === 404 ? 'Calendar is not available yet.' : 'Could not load calendar.');
+        const ics = (await response.text()).replace(/\r?\n[ \t]/g, '');
+        entries = [...ics.matchAll(/BEGIN:VEVENT\r?\n([\s\S]*?)\r?\nEND:VEVENT/g)].map(([, block]) => {
+          const get = name => block.match(new RegExp('^' + name + '(?:;[^:]*)?:(.*)$', 'm'))?.[1];
+          const start = get('DTSTART');
+          return { start: start?.slice(0, 8), end: get('DTEND')?.slice(0, 8) || start?.slice(0, 8), title: get('SUMMARY') && unescapeText(get('SUMMARY')) };
+        }).filter(event => event.start && event.title).map(event => ({ ...event, end: event.end === event.start ? new Date(dateFor(event.end).getTime() + 86400000).toISOString().slice(0, 10).replace(/-/g, '') : event.end }));
+        const years = [...new Set(entries.map(event => event.start.slice(0, 4)))].sort();
+        yearPicker.replaceChildren(...years.map(year => new Option(year, year)));
+        yearPicker.disabled = !years.length;
+        const currentYear = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date());
+        if (years.includes(currentYear)) yearPicker.value = currentYear;
+        renderYear();
+        status.textContent = entries.length ? entries.length + ' events · hover highlighted days for event names' : 'No events found.';
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+    picker.addEventListener('change', loadCalendar);
+    yearPicker.addEventListener('change', renderYear);
+    loadCalendar();
+  </script>
+</body>
+</html>
