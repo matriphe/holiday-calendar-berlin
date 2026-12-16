@@ -102,7 +102,7 @@ export function makeCalendar(name: string, events: CalendarEvent[], now = new Da
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${name}`,
-    "X-WR-TIMEZONE:UTC",
+    "X-WR-TIMEZONE:Europe/Berlin",
     `X-WR-CALDESC:${name === "Berlin School Holidays" ? "School holidays" : "Public holidays"} in Berlin`,
   ];
   for (const event of events) {
