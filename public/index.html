@@ -59,7 +59,7 @@
     const yearPicker = document.querySelector('#year');
     const status = document.querySelector('#status');
     const yearView = document.querySelector('#year-view');
-    document.querySelector('#today').textContent = 'Today: ' + new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', dateStyle: 'full' }).format(new Date());
+    document.querySelector('#today').textContent = 'Today: ' + new Intl.DateTimeFormat('en-DE', { timeZone: 'Europe/Berlin', dateStyle: 'full' }).format(new Date());
     const unescapeText = value => value.replace(/\\n/gi, ', ').replace(/\\([,;\\])/g, '$1');
     let entries = [];
     const dateFor = value => new Date(Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8)));
