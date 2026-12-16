@@ -28,8 +28,18 @@ const page = `
 
 test("extracts distinct public and school calendars, excluding unrelated school dates", () => {
   const { publicHolidays, schoolHolidays } = parseBerlinCalendars(page);
-  assert.equal(publicHolidays.length, 10);
-  assert.deepEqual(publicHolidays[0], { start: "2027-01-01", end: "2027-01-02", name: "New Year's Day" });
+  assert.equal(publicHolidays.length, 14);
+  assert.deepEqual(publicHolidays.find(({ name }) => name === "New Year's Day"), {
+    start: "2027-01-01", end: "2027-01-02", name: "New Year's Day",
+  });
+  assert.deepEqual(publicHolidays.find(({ name }) => name === "Christmas Eve (Half Day)"), {
+    start: "2026-12-24", end: "2026-12-25", name: "Christmas Eve (Half Day)",
+    startTime: "12:00:00", endTime: "00:00:00",
+  });
+  assert.deepEqual(publicHolidays.find(({ name }) => name === "New Year's Eve (Half Day)"), {
+    start: "2026-12-31", end: "2027-01-01", name: "New Year's Eve (Half Day)",
+    startTime: "12:00:00", endTime: "00:00:00",
+  });
   assert.equal(schoolHolidays.length, 8);
   assert.deepEqual(schoolHolidays[0], { start: "2026-12-23", end: "2027-01-03", name: "Christmas holidays 2026/27" });
   assert.deepEqual(schoolHolidays.find(({ name }) => name === "Winter holidays"), {
@@ -52,4 +62,14 @@ test("writes multi-day all-day events with an exclusive end date", () => {
   assert.match(ics, /SUMMARY:Year End\\, observed/);
   assert.match(ics, /TRANSP:TRANSPARENT/);
   assert.equal(ics.endsWith("END:VCALENDAR\r\n"), true);
+});
+
+test("writes half-day events with Berlin local times", () => {
+  const ics = makeCalendar("Berlin Public Holidays", [
+    {
+      start: "2027-12-31", end: "2028-01-01", name: "New Year's Eve (Half Day)",
+      startTime: "12:00:00", endTime: "00:00:00",
+    },
+  ]);
+  assert.match(ics, /DTSTART;TZID=Europe\/Berlin:20271231T120000\r\nDTEND;TZID=Europe\/Berlin:20280101T000000/);
 });
