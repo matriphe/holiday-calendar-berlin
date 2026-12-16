@@ -19,11 +19,12 @@ async function refresh(env: Env): Promise<number> {
   });
   if (!response.ok) throw new Error(`Berlin.de returned HTTP ${response.status}`);
   const { publicHolidays, schoolHolidays } = parseBerlinCalendars(await response.text());
-  const years = new Set(publicHolidays.map(({ start }) => start.slice(0, 4)));
-  if (!years.size || publicHolidays.length !== years.size * 10 || !schoolHolidays.length) {
+  const statutoryHolidays = publicHolidays.filter(({ name }) => !name.endsWith("(Half Day)"));
+  const years = new Set(statutoryHolidays.map(({ start }) => start.slice(0, 4)));
+  if (!years.size || statutoryHolidays.length !== years.size * 10 || !schoolHolidays.length) {
     throw new Error(
       `Unexpected Berlin.de holiday data (years: ${[...years].sort().join(", ") || "none"}; ` +
-      `public events: ${publicHolidays.length}; school events: ${schoolHolidays.length}); stored calendars were left unchanged.`,
+      `public events: ${statutoryHolidays.length}; school events: ${schoolHolidays.length}); stored calendars were left unchanged.`,
     );
   }
   const generatedAt = new Date();
